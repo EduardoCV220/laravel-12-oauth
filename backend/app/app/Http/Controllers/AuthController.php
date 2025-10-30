@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -31,13 +32,12 @@ class AuthController extends Controller
             'password' => 'required|string'
         ]);
 
-        $user = User::where('email', $credentials['email'])->first();
 
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
-            return response()->json(['message' => 'Credenciais inválidas'], 401);
-        };
+        if (!$token = auth('api')->attempt($credentials)) {
+            return response()->json(['error' => 'Credenciais inválidas'], 401);
+        }
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+
 
         return response()->json(['access_token' => $token, 'token_type' => 'Bearer', 'expires_in' => 3600, 'message' => 'Login realizado com sucesso']);
     }
@@ -49,7 +49,9 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        if (auth('api')->logout()) {
+            return response()->json(['error' => 'Erro ao realizar logout'], 500);
+        }
 
         return response()->json(['message' => 'Logout realizado com sucesso'], 200);
     }

@@ -9,7 +9,7 @@ Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register
 Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login']);
 Route::post('/change-password', [\App\Http\Controllers\AuthController::class, 'changePassword']);
 
-Route::group(['middleware' => ['auth:sanctum']], function () {
+Route::group(['middleware' => ['auth:api']], function () {
     Route::get('/profile', [\App\Http\Controllers\AuthController::class, 'profile']);
     Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout']);
 });
