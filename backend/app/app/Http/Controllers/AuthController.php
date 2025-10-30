@@ -17,11 +17,16 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
 
-        $user = User::create($validated);
 
-        return response()->json(['message' => 'Usuário registrado com sucesso', 'user' => $user], 201);
+        $token = $user->createToken('MeuApp')->accessToken;
+
+        return response()->json(['message' => 'Usuário registrado com sucesso', 'token' => $token], 201);
     }
 
     public function login(Request $request): JsonResponse
@@ -37,10 +42,12 @@ class AuthController extends Controller
             return response()->json(['message' => 'Credenciais inválidas'], 401);
         };
 
-        $token = $user->createToken('auth_token')->plainTextToken;
 
-        return response()->json(['access_token' => $token, 'token_type' => 'Bearer', 'expires_in' => 3600, 'message' => 'Login realizado com sucesso']);
+        $token = $user->createToken('MeuApp')->accessToken;
+
+        return response()->json(['token' => $token], 200);
     }
+
 
     public function profile(Request $request): JsonResponse
     {
